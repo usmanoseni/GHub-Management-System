@@ -39,8 +39,26 @@ body {
   animation: anime-slide-in 600ms ease-out both;
 }
 
+@keyframes navigation-progress {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.animate-navigation-progress {
+  animation: navigation-progress 1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anime-slide-in {
+    animation: none;
+  }
+
+  .animate-navigation-progress {
     animation: none;
   }
 }

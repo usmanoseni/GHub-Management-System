@@ -3,7 +3,6 @@ import { isAxiosError } from 'axios'
 import NavBar from "./Component/Navbar"
 import Sidebar from './Component/Sidebar'
 import QRScanner from "./Component/QRScanner"
-import { anime } from "../../assets/asset"
 import { X, Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import api from '../../services/api'
@@ -78,10 +77,8 @@ const Profile = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [passwordError, setPasswordError] = useState('')
   const [isPasswordSubmitting, setIsPasswordSubmitting] = useState(false)
-  const [searchbarDropDown, setSearchbarDropDown] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [slideImg, setSlideImg] = useState(0)
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
     window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches
@@ -93,6 +90,9 @@ const Profile = () => {
   const memberInfo = member ? getMemberInfo(member) : []
   const memberName = member
     ? [member.firstName, member.middlename?.trim(), member.lastname].filter(Boolean).join(" ")
+    : "Member"
+  const navbarMemberName = member
+    ? `${member.firstName} ${member.lastname}`.trim()
     : "Member"
 
   useEffect(() => {
@@ -133,14 +133,6 @@ const Profile = () => {
       isActive = false
     }
   }, [])
-
-    useEffect(() => {
-    const interval = setInterval(() => {
-      setSlideImg((prev) => (prev + 1) % anime.length);
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     const mediumScreen = window.matchMedia('(min-width: 768px) and (max-width: 1023px)')
@@ -289,7 +281,7 @@ const Profile = () => {
         onQRScan={() => setShowQRScanner(true)}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        memberName={memberName}
+        memberName={navbarMemberName}
         memberImage={profileImage}
         gymName={gym?.gymName || member?.gym_id || "Gym membership"}
         branchName={branch?.branchName || member?.branchcode || "Branch"}
@@ -342,7 +334,7 @@ const Profile = () => {
           )}
           <div className='flex justify-between items-center w-full my-3'>
             <div className='flex flex-col justify-start w-'>
-              <h1 className='font-montserrat font-bold text-xl'>My Profile</h1>
+              <h1 className='font-montserrat font-bold text-2xl'>My Profile</h1>
               <span className='text-sm text-gray-700 ]'>View and manage your personal.</span>
             </div>
             <button
@@ -353,7 +345,7 @@ const Profile = () => {
                 setIsEditModalOpen(true)
               }}
               disabled={!member || isProfileLoading}
-              className='text-sm flex justify-center items-center gap-1 border bg-green-50 text-green-600 hover:text-green-700 duration-300 transition-all ease-in-out border-green-500 py-1 px-3 rounded-md cursor-pointer'
+            className="flex items-center justify-center gap-2 px-4 py-2 border border-green-600 text-green-600 rounded-xl text-sm font-medium hover:bg-green-600 cursor-pointer hover:text-white transition "
             >
               <span>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="size-4">
@@ -365,7 +357,7 @@ const Profile = () => {
             </button>
           </div>
           <div className='grid grid-cols-1 md:grid-cols-3 gap-3 w-full '>
-            <div className=' rounded-xl shadow py-12 flex flex-col max-h-[24rem] justify-center items-center '>
+            <div className=' rounded-xl shadow py-12 bg-white flex flex-col max-h-[24rem] justify-center items-center '>
               <div className='bg-green-50 size-42 relative flex justify-center items-center rounded-full ring-2 ring-offset-8 ring-green-500 border-green-500 text-green-500'>
                 {profileImage ? (
                   <img src={profileImage} alt="Profile" className="absolute inset-0 size-full rounded-full object-cover" />
@@ -403,8 +395,8 @@ const Profile = () => {
               )}
 
               <div className='mt-5'>
-                <div className='flex flex-col justify-center items-center gap-2 text-gray-700'>
-                  <span className='font-bold text-xl font-montserrat'>
+                <div className='flex flex-col justify-center items-center  text-center gap-2 text-gray-700'>
+                  <span className='font-bold text-lg w-[90%] text-center lg:text-xl font-montserrat'>
                     {member ? memberName : isProfileLoading ? 'Loading...' : 'Member'}
                   </span>
                   <span className='text-xs text-gray-500'>
@@ -423,7 +415,7 @@ const Profile = () => {
                       : 'Member'}
               </div>
             </div>
-            <div className=' rounded-xl shadow col-span-2  p-3'>
+            <div className=' rounded-xl shadow col-span-2 bg-white p-3'>
               <div className='py-2 px-3 text-xl font-montserrat font-semibold flex justify-start gap-2 border-b-2 border-gray-200'>
                 <span className='text-green-500 '>
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8">
@@ -459,7 +451,7 @@ const Profile = () => {
                     setPasswordError('')
                     setPasswordModalStep('validate')
                   }}
-                  className='bg-gradient-to-l from-green-500 rounded-md to-green-700 hover:transform hover:scale-105 duration-300 ease-in-out cursor-pointer text-sm text-white py-1.5 px-5'
+                  className='bg-gradient-to-l from-green-500 rounded-md to-green-700 hover:transform hover:scale-105 duration-300 ease-in-out cursor-pointer text-sm text-white py-2 px-5'
                 >
                   Change password
                 </button>
@@ -470,12 +462,12 @@ const Profile = () => {
 
       </section>
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center  bg-gray-900/50 p-4">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-profile-title"
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+            className="w-full rounded-xl max-w-2xl max-h-[90vh] overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5rounded-xl bg-white p-6 shadow-xl"
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 id="edit-profile-title" className="text-xl font-semibold text-gray-800">Edit profile</h2>
@@ -530,14 +522,14 @@ const Profile = () => {
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
                   disabled={isProfileSaving}
-                  className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  className="rounded-lg cursor-pointer border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isProfileSaving}
-                  className="rounded-md bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg cursor-pointer  bg-gradient-to-tr from-green-500  to-green-700 hover:transform hover:scale-105 duration-300 ease-in-out  px-4 py-2 text-sm text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isProfileSaving ? 'Saving...' : 'Save changes'}
                 </button>
@@ -608,7 +600,7 @@ const Profile = () => {
                   <button
                     type="submit"
                     disabled={isPasswordSubmitting}
-                    className="rounded-md bg-green-600 cursor-pointer px-4 py-2 text-sm text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-md  bg-gradient-to-tr from-green-500  to-green-700 hover:transform hover:scale-105 duration-300 ease-in-out cursor-pointer px-4 py-2 text-sm text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isPasswordSubmitting ? 'Validating...' : 'Continue'}
                   </button>
@@ -679,14 +671,14 @@ const Profile = () => {
                       setPasswordModalStep('validate')
                     }}
                     disabled={isPasswordSubmitting}
-                    className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-md border border-gray-300 px-4 py-2 text-sm cursor-pointer  text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Back
                   </button>
                   <button
                     type="submit"
                     disabled={isPasswordSubmitting}
-                    className="rounded-md bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-md  bg-gradient-to-tr from-green-500  to-green-700 cursor-pointer hover:transform hover:scale-105 duration-300 ease-in-out px-4 py-2 text-sm text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isPasswordSubmitting ? 'Updating...' : 'Change password'}
                   </button>

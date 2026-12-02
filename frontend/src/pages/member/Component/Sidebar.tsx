@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Logo } from "../../../assets/asset"
 import { Link } from "react-router-dom"
 import { X } from "lucide-react"
+import { useNotifications } from "./notificationStore"
 
 interface SidebarProps {
   isOpen: boolean
@@ -13,6 +14,8 @@ interface SidebarProps {
 
 const Sidebar = ({ isOpen, isCollapsed, onToggleCollapsed, onClose }: SidebarProps) => {
   const [isHovered, setIsHovered] = useState(false)
+  const notifications = useNotifications()
+  const unreadNotificationCount = notifications.filter((notification) => !notification.read).length
   const isExpanded = !isCollapsed || isHovered
 
   return (
@@ -46,7 +49,7 @@ const Sidebar = ({ isOpen, isCollapsed, onToggleCollapsed, onClose }: SidebarPro
                aria-expanded={isExpanded}
                aria-controls="member-sidebar"
                data-sidebar-toggle
-               className="hidden md:flex shrink-0 items-center justify-center rounded-full p-2 text-gray-950 transition-colors hover:bg-green-50"
+               className="hidden md:flex shrink-0 items-center cursor-pointer justify-center rounded-full p-2 text-gray-950 transition-colors hover:bg-green-50"
              >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="size-6">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
@@ -116,7 +119,7 @@ const Sidebar = ({ isOpen, isCollapsed, onToggleCollapsed, onClose }: SidebarPro
             onMouseEnter={() => setIsHovered(true)}
             className={`flex items-center ${isExpanded ? 'justify-start' : 'justify-center'}`}
           >
-            <Link title={!isExpanded ? "Dashboard" : undefined} to={`/v1/member/dashboard`} className={`flex items-center gap-2 py-2.5 px-1.5 w-full rounded-lg hover:bg-green-50 transition-colors ${isExpanded ? 'justify-start' : 'justify-center'}`}>
+            <Link title={!isExpanded ? "Dashboard" : undefined} to={`/v1/member/book-class`} className={`flex items-center gap-2 py-2.5 px-1.5 w-full rounded-lg hover:bg-green-50 transition-colors ${isExpanded ? 'justify-start' : 'justify-center'}`}>
               <span className="text-gray-950 ">
                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="size-6">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
@@ -145,7 +148,7 @@ const Sidebar = ({ isOpen, isCollapsed, onToggleCollapsed, onClose }: SidebarPro
             onMouseEnter={() => setIsHovered(true)}
             className={`flex w-full items-center ${isExpanded ? 'justify-start' : 'justify-center'}`}
           >
-            <Link title={!isExpanded ? "Dashboard" : undefined} to={`/v1/member/dashboard`} className={`flex justify-between items-center gap-2 py-2.5 px-1.5 w-full rounded-lg hover:bg-green-50 transition-colors ${isExpanded ? 'justify-start' : 'justify-center'}`}>
+            <Link title={!isExpanded ? "Dashboard" : undefined} to={`/v1/member/notifications`} className={`flex justify-between items-center gap-2 py-2.5 px-1.5 w-full rounded-lg hover:bg-green-50 transition-colors ${isExpanded ? 'justify-start' : 'justify-center'}`}>
                 <div className="flex justify-center items-center gap-2">
                   <span className="text-gray-950 ">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="size-6">
@@ -154,7 +157,12 @@ const Sidebar = ({ isOpen, isCollapsed, onToggleCollapsed, onClose }: SidebarPro
               </span>
               <span className={isExpanded ? '' : 'hidden'}>Notification</span>
                 </div>
-                <div className={isExpanded ? ' bg-red-500 relative -right-18 justify-center items-center size-5 text-center text-white rounded-full text-sm ' : 'hidden' }>3</div>
+                <div
+                  title={`${unreadNotificationCount} unread notifications`}
+                  className={isExpanded && unreadNotificationCount > 0 ? 'bg-red-500 relative -right-18 flex justify-center items-center size-5 text-center text-white rounded-full text-sm' : 'hidden'}
+                >
+                  {unreadNotificationCount}
+                </div>
             </Link>
             </div>
             
@@ -162,7 +170,7 @@ const Sidebar = ({ isOpen, isCollapsed, onToggleCollapsed, onClose }: SidebarPro
             onMouseEnter={() => setIsHovered(true)}
             className={`flex items-center ${isExpanded ? 'justify-start' : 'justify-center'}`}
           >
-            <Link title={!isExpanded ? "Dashboard" : undefined} to={`/v1/member/dashboard`} className={`flex items-center gap-2 py-2.5 px-1.5 w-full rounded-lg hover:bg-green-50 transition-colors ${isExpanded ? 'justify-start' : 'justify-center'}`}>
+            <Link title={!isExpanded ? "Dashboard" : undefined} to={`/v1/member/payment`} className={`flex items-center gap-2 py-2.5 px-1.5 w-full rounded-lg hover:bg-green-50 transition-colors ${isExpanded ? 'justify-start' : 'justify-center'}`}>
               <span className="text-gray-950 ">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="size-6">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" />

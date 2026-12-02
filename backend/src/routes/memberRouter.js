@@ -7,6 +7,7 @@ const {
   getMemberProfile,
   updateMemberProfile,
   getMemberProfileImg,
+  getMemberGymLogo,
   updateMemberProfileImg,
   validateMemberPassword,
   changeMemberPassword,
@@ -40,6 +41,7 @@ router.use(async (req, res, next) => {
 router.get("/me", getMemberProfile);
 router.patch("/me", updateMemberProfile);
 router.get("/me/profile-image", getMemberProfileImg);
+router.get("/me/gym-logo", getMemberGymLogo);
 router.post(
   "/me/profile-image",
   upload.single("image"),

@@ -152,6 +152,45 @@ exports.getMemberProfileImg = async (req, res, next) => {
   }
 };
 
+exports.getMemberGymLogo = async (req, res, next) => {
+  try {
+    const member = await Members.findById(req.user.id).select(
+      "gym_id branchcode",
+    );
+    if (!member) {
+      return res.status(404).json({ message: "Member not found" });
+    }
+
+    const { gym } = await resolveGymBranch(
+      member.gym_id,
+      member.branchcode,
+    );
+    if (!gym?.gymLogo) {
+      return res.status(404).json({ message: "Gym logo not found" });
+    }
+    if (!process.env.AWS_S3_BUCKET) {
+      throw new Error("AWS_S3_BUCKET is not configured");
+    }
+
+    const logo = await s3.send(
+      new GetObjectCommand({
+        Bucket: process.env.AWS_S3_BUCKET,
+        Key: gym.gymLogo,
+      }),
+    );
+    if (!logo.Body) {
+      return res.status(404).json({ message: "Gym logo not found" });
+    }
+
+    const logoBuffer = Buffer.from(await logo.Body.transformToByteArray());
+    res.set("Content-Type", logo.ContentType || "application/octet-stream");
+    res.set("Cache-Control", "private, max-age=300");
+    return res.status(200).send(logoBuffer);
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const sanitizeMember = (member) => {
   const result = member.toObject();
   delete result.password;
@@ -322,7 +361,9 @@ exports.getMemberProfile = async (req, res, next) => {
     );
     return res.status(200).json({
       member: sanitizeMember(member),
-      gym: gym ? { gymName: gym.gymName } : null,
+      gym: gym
+        ? { gymName: gym.gymName, hasGymLogo: Boolean(gym.gymLogo) }
+        : null,
       branch: branch
         ? {
             branchName: branch.branchName,

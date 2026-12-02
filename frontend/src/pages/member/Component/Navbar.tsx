@@ -3,11 +3,15 @@ import { useNavigate } from "react-router-dom"
 import { Logo } from "../../../assets/asset"
 import { X } from "lucide-react"
 import { toast } from "sonner"
+import { Link } from "react-router-dom"
 import {
   getMemberProfile,
   getMemberProfileImage,
+  getMemberGymLogo,
+  clearMemberProfileCache,
   logoutMember,
 } from "../../../services/memberService"
+import { useNotifications } from "./notificationStore"
 
 
 interface NavbarProps {
@@ -47,11 +51,14 @@ const Navbar = ({
 }: NavbarProps) => {
   const navigate = useNavigate()
   const [fetchedMemberData, setFetchedMemberData] = useState<NavbarMemberData | null>(null)
+  const [gymLogoUrl, setGymLogoUrl] = useState<string | null>(null)
+  const notifications = useNotifications()
+  const unreadNotificationCount = notifications.filter((notification) => !notification.read).length
   const memberName = providedMemberName ?? fetchedMemberData?.memberName ?? "Member"
   const memberImage = providedMemberName !== undefined
     ? providedMemberImage ?? null
     : fetchedMemberData?.memberImage ?? null
-  const gymName = providedGymName ?? fetchedMemberData?.gymName ?? "Gym membership"
+  const gymName = providedGymName ?? fetchedMemberData?.gymName ?? "Gym Center"
   const branchName = providedBranchName ?? fetchedMemberData?.branchName ?? "Branch"
   const branchLocation = providedBranchLocation ?? fetchedMemberData?.branchLocation ?? ""
   const memberInitial = memberName.trim().charAt(0).toUpperCase() || "M"
@@ -108,6 +115,39 @@ const Navbar = ({
     }
   }, [providedMemberName])
 
+  useEffect(() => {
+    let isActive = true
+    let logoUrl: string | null = null
+
+    const loadGymLogo = async () => {
+      try {
+        const response = await getMemberProfile()
+        if (!isActive || !response.gym?.hasGymLogo) return
+
+        try {
+          const logo = await getMemberGymLogo()
+          const nextLogoUrl = URL.createObjectURL(logo)
+          if (!isActive) {
+            URL.revokeObjectURL(nextLogoUrl)
+            return
+          }
+          logoUrl = nextLogoUrl
+          setGymLogoUrl(nextLogoUrl)
+        } catch {
+          if (isActive) toast.error("Could not load the gym logo in the navigation bar.")
+        }
+      } catch {
+        if (isActive) toast.error("Could not load gym information for the navigation bar.")
+      }
+    }
+
+    void loadGymLogo()
+    return () => {
+      isActive = false
+      if (logoUrl) URL.revokeObjectURL(logoUrl)
+    }
+  }, [])
+
   const handleLogout = async () => {
     try {
       await logoutMember()
@@ -115,6 +155,7 @@ const Navbar = ({
       toast.error("The server could not be notified, but you have been signed out on this device.")
     } finally {
       localStorage.removeItem("ghub_token")
+      clearMemberProfileCache()
       navigate("/v1/auth/login", { replace: true })
     }
   }
@@ -141,13 +182,15 @@ const Navbar = ({
           
           <div className="hidden md:flex gap-2 justify-center items-center">
             <div className='hidden md:flex justify-center items-center'>
-                <img src={Logo.ghub2} alt="" className='size-9' />
+                <img src={gymLogoUrl ?? Logo.ghub2} alt="" className='size-9' />
             </div>
             <div className="flex flex-col justify-start ">
               <div className="font-bold font-montserrat text-sm line-clamp-1">{gymName}</div>
               <div className="flex justify-start items-center gap-1">
                 <span className="size-1 rounded-full bg-green-500 content-['']"></span>
-                <span className="text-xs">{branchLocation ? ` ${branchLocation}` : ""}</span>
+                <span className="text-xs line-clamp-1">
+                  {[ branchLocation].filter(Boolean).join(", ")}
+                </span>
               </div>
             </div>
           </div>
@@ -180,12 +223,19 @@ const Navbar = ({
         </div>
 
         <div className='flex justify-start items-center gap-4'>
-          <button className='text-gray-700 cursor-pointer relative '>
+          <Link to={'/v1/member/notifications'} className='text-gray-700 cursor-pointer relative '>
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="size-6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
             </svg>
-          <div className="absolute -top-1 -left-0.5 size-3 flex justify-center items-center bg-red-500 rounded-full text-xs p-2 text-white">3</div>
-          </button>
+          {unreadNotificationCount > 0 && (
+            <div
+              aria-label={`${unreadNotificationCount} unread notifications`}
+              className="absolute -top-1 -left-0.5 size-3 flex justify-center items-center bg-red-500 rounded-full text-xs p-2 text-white"
+            >
+              {unreadNotificationCount}
+            </div>
+          )}
+          </Link >
             <button
               type="button"
               onClick={onQRScan}
