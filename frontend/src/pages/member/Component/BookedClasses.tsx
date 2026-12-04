@@ -120,7 +120,7 @@ const BookedClasses = ({
                 onClick={() => {
                   console.log("Cancel booking:", item.id);
                 }}
-                className="w-full flex items-center justify-center gap-2 border cursor-pointer border-red-100 text-red-500 hover:bg-red-500 hover:text-white rounded-lg py-2.5 text-xs font-semibold transition-colors"
+                className="w-full flex items-center justify-center gap-2 border cursor-pointer border-red-100 text-red-500 hover:bg-red-600 hover:text-white rounded-lg py-2.5 text-xs font-semibold transition-colors"
               >
                 <XCircle size={14} />
                 Cancel Booking

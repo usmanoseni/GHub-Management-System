@@ -8,6 +8,7 @@ import DashboardMember from "./pages/member/Dashboard";
 import Profile from "./pages/member/Profile";
 import Notification from "./pages/member/Notification";
 import NutrientionTip from "./pages/member/NutrientionTip";
+import Membership from "./pages/member/Membership";
 import Payment from "./pages/member/Payment";
 import ForgetPassword from "./pages/Forget_password";
 import Reset_password from "./pages/Reset_password";
@@ -132,7 +133,9 @@ function AppRoutes() {
             <Route path="/v1/member/nutrient-tips" element={<NutrientionTip />} />
             <Route path="/v1/member/notifications" element={<Notification />} />
             <Route path="/v1/member/payment" element={<Payment />} />
-            <Route path="/v1/member/book-class" element={<ClassBooking />} />
+              <Route path="/v1/member/book-class" element={<ClassBooking />} />
+               <Route path="/v1/member/membership" element={<Membership />} />
+              
           </Routes>
           {location.pathname.startsWith("/v1/member/") && <SendMessage />}
         </>

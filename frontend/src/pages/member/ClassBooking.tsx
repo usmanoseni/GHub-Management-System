@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import ClassCard from './Component/Classes'
 import { classData } from './Component/classesData'
 import BookedClasses from './Component/BookedClasses'
-import {  X, RefreshCw, CalendarDays } from 'lucide-react'
+import { X, RefreshCw, CalendarDays } from 'lucide-react'
 import {
   getMemberProfile,
   getMemberProfileImage,
@@ -14,6 +14,9 @@ import {
 } from '../../services/memberService' 
 
 const ClassBooking = () => {
+    const attendance = 85;
+  const circumference = 2 * Math.PI * 38;
+  const progress = circumference - (attendance / 100) * circumference;
    const [showQRScanner, setShowQRScanner] = useState(false);
    const [memberProfile, setMemberProfile] = useState<MemberProfileResponse | null>(null)
    const [memberImage, setMemberImage] = useState<string | null>(null)
@@ -257,7 +260,7 @@ const ClassBooking = () => {
 
         <div className='grid grid-cols-1  xl:grid-cols-4 gap-3 justify-center items-start w-full mt-5 space-y-5'>
           <div className='col-span-full  space-y-3 xl:col-span-3'>
-            <div className='md:bg-white md:p-3 md:shadow rounded-2xl '>
+            <div >
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {filteredClasses.length ? filteredClasses.map((item) => (
                   <ClassCard
@@ -281,20 +284,20 @@ const ClassBooking = () => {
               </div>
            </div>
           </div>
-          <div  className='  col-span-full  xl:col-span-1' >
+          <div  className='  col-span-full flex flex-col gap-3 xl:col-span-1' >
             <div className='bg-white shadow rounded-2xl  mb-6 lg:mb-0'>
             <div className="flex items-center gap-2 text-white text-sm font-medium bg-[#082b3c] rounded-t-2xl px-3 py-3.5 font-montserrat">
               <CalendarDays size={20} />
               <span>My Booking</span>
             </div>
 
-            <div className=' h-[50vh] overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5'>
+            <div className=' h-[40vh] overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5'>
             <BookedClasses
               singleColumn={true}
             />
             </div>
             
-            <div className='p-2 pt-4'>
+            <div className='p-2 border-t border-gray-200'>
               <div className='flex items-center gap-2 text-gray-800 text-xs  bg-green-100 rounded-lg px-3 py-2.5'>
                 <span className='text-green-600'>
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-6">
@@ -305,7 +308,56 @@ const ClassBooking = () => {
               <span>You can cancel the booking at an hour before the class starts.</span>
             </div>
             </div>
+            </div>
+            <div className='bg-white group relative overflow-hidden transition-all duration-500 hover:-translate-y-1  shadow rounded-2xl grid gap-3 py-6 mb-4 grid-cols-2 text-center justify-center items-center'>
+              <div className='flex flex-col justify-start items-center gap-3'>
+                <div className='text-gray-500 text-sm font-medium'>Total Booked</div>
+                <div className='text-4xl font-bold text-gray-800'>25</div>
+              </div>
+              <div className='flex flex-col justify-center items-center gap-3'>
+                <div className='text-gray-500 text-sm font-medium'>Attendence</div>
+                 <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+
+            <svg
+              className="-rotate-90 h-full w-full"
+              viewBox="0 0 100 100"
+            >
+              {/* Background Circle */}
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                fill="none"
+                stroke="#e5e7eb"
+                strokeWidth="10"
+              />
+
+              {/* Progress Circle */}
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                fill="none"
+                stroke="#10be32"
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={progress}
+                className="transition-all duration-1000 ease-out"
+              />
+            </svg>
+
+            {/* Percentage */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-2xl font-bold text-[#082b3c]">
+                {attendance}%
+              </span>
+            </div>
+
           </div>
+              </div>
+               <div className="absolute bottom-0 left-0 h-0.5 w-0 bg-amber-500 transition-all duration-500 group-hover:w-full" />
+            </div>
           </div>
         </div>
       </section>

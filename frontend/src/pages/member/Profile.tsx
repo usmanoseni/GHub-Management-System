@@ -357,7 +357,7 @@ const Profile = () => {
             </button>
           </div>
           <div className='grid grid-cols-1 md:grid-cols-3 gap-3 w-full '>
-            <div className=' rounded-xl shadow py-12 bg-white flex flex-col max-h-[24rem] justify-center items-center '>
+            <div className=' rounded-xl shadow py-12 bg-white flex flex-col max-h-[28rem] justify-center items-center '>
               <div className='bg-green-50 size-42 relative flex justify-center items-center rounded-full ring-2 ring-offset-8 ring-green-500 border-green-500 text-green-500'>
                 {profileImage ? (
                   <img src={profileImage} alt="Profile" className="absolute inset-0 size-full rounded-full object-cover" />
